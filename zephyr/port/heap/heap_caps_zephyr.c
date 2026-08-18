@@ -12,6 +12,14 @@
 #include <esp_attr.h>
 #include <esp_heap_caps.h>
 
+#if defined(CONFIG_ESP_WIFI_HEAP_SPIRAM) || defined(CONFIG_ESP_BT_HEAP_SPIRAM)
+/* The one lock serialising the EXTERNAL shared_multi_heap region, shared by every
+ * translation unit that includes esp_heap_adapter.h (WiFi adapter, coex adapter,
+ * WPA supplicant, BT adapter). That header holds the rationale; it lives here
+ * because a header cannot own the storage. This file compiles for every SoC. */
+struct k_spinlock esp_smh_ext_lock;
+#endif
+
 static esp_alloc_failed_hook_t alloc_failed_callback;
 
 esp_err_t heap_caps_register_failed_alloc_callback(esp_alloc_failed_hook_t callback)
